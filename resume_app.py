@@ -1,8 +1,10 @@
+import os
 import re
 import json
 
 import streamlit as st
 import pandas as pd
+from PIL import Image
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
@@ -16,6 +18,8 @@ MAX_RESUMES = 10
 MAX_FILE_MB = 5
 SIM_CAP = 0.5          # text similarity of 0.5 or more is treated as a full score (tunable)
 W_SIM, W_SKILL = 0.6, 0.4
+ICON_PATH = "assets/resumerank_icon.png"
+BANNER_PATH = "assets/resumerank_banner.png"
 GITHUB_URL = "https://github.com/Gauravsharma-eng"
 LINKEDIN_URL = "https://linkedin.com/in/gaurav-sharma-aa584a257"
 
@@ -60,7 +64,12 @@ SAMPLE_RESUMES = [
 ]
 
 # ---------------- ⚙️ PAGE CONFIG ----------------
-st.set_page_config(page_title="AI Resume Ranking System", layout="wide", page_icon="🎯")
+try:
+    page_icon = Image.open(ICON_PATH)
+except Exception:
+    page_icon = "🎯"
+
+st.set_page_config(page_title="ResumeRank | AI Resume Ranking System", layout="wide", page_icon=page_icon)
 
 st.markdown(
     """
@@ -123,7 +132,11 @@ for k, v in defaults.items():
 
 # ---------------- 🚪 ENTRY SCREEN ----------------
 if not st.session_state.logged_in:
-    st.title("🎯 AI Resume Ranking System")
+    if os.path.exists(BANNER_PATH):
+        _, banner_col, _ = st.columns([1, 2, 1])
+        banner_col.image(BANNER_PATH, use_container_width=True)
+    else:
+        st.title("🎯 AI Resume Ranking System")
     st.markdown(
         '<p class="subtitle">Rank resumes against a job description using NLP and spot missing skills in seconds.</p>',
         unsafe_allow_html=True,
@@ -256,7 +269,9 @@ def log_out():
 
 # ---------------- 📎 SIDEBAR ----------------
 with st.sidebar:
-    st.title("🎯 Resume Ranker")
+    if os.path.exists(ICON_PATH):
+        st.image(ICON_PATH, width=70)
+    st.title("ResumeRank")
     st.info(f"Signed in as **{st.session_state.user_email}**")
     st.markdown("**How it works**")
     st.caption("PDF text → TF-IDF vectors → cosine similarity with the job description → skill gap check → ranked list")
