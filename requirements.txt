@@ -1,6 +1,5 @@
 streamlit
-PyPDF2
-scikit-learn
 pandas
-matplotlib
+scikit-learn
+pypdf
 pyrebase4
